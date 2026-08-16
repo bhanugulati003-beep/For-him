@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday!</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-pink: #fff0f3;
+      --card-bg: #ffffff;
+      --primary-pink: #ff4d6d;
+      --accent-pink: #c9184a;
+      --text-dark: #3a2e39;
+      --text-muted: #8b7d8b;
+      --shadow-soft: 0 12px 35px rgba(255, 77, 109, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: #1a1622;
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: var(--text-dark);
+    }
+
+    .phone-wrapper {
+      width: 100%;
+      max-width: 410px;
+      height: 100vh;
+      max-height: 820px;
+      background: var(--bg-pink);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 480px) {
+      .phone-wrapper {
+        border-radius: 36px;
+        height: 88vh;
+      }
+    }
+
+    .bg-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .heart-particle {
+      position: absolute;
+      color: rgba(255, 117, 143, 0.4);
+      font-size: 16px;
+      animation: floatUp 8s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px) scale(0.97);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 2;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    h1.script-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--accent-pink);
+      margin-bottom: 6px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, var(--primary-pink), var(--accent-pink));
+      color: #fff;
+      border: none;
+      padding: 13px 30px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(201, 24, 74, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .btn-action:active {
+      transform: scale(0.93);
+    }
+
+    /* Screen 1 */
+    .cover-card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 34px 20px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .heart-portal {
+      width: 130px;
+      height: 130px;
+      background: radial-gradient(circle, #ff4d6d 0%, #ff758f 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      box-shadow: 0 10px 25px rgba(255, 77, 109, 0.4);
+      animation: pulsePortal 2.2s infinite alternate ease-in-out;
+      margin: 15px 0 20px;
+      cursor: pointer;
+    }
+
+    @keyframes pulsePortal {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(1.08); }
+    }
+
+    /* Screen 2 */
+    .evasion-container {
+      position: relative;
+      width: 100%;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    #btn-no {
+      position: absolute;
+      background: #e9ecef;
+      color: #6c757d;
+      border: none;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: top 0.2s ease, left 0.2s ease;
+    }
+
+    /* Screen 3 */
+    .balloon-stage {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+      min-height: 110px;
+    }
+
+    .balloon {
+      width: 58px;
+      height: 74px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      cursor: pointer;
+      position: relative;
+      animation: floatBalloon 3s infinite ease-in-out alternate;
+    }
+
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 6px solid currentColor;
+    }
+
+    .balloon:nth-child(1) { background: #ff758f; color: #ff758f; animation-delay: 0s; }
+    .balloon:nth-child(2) { background: #ffb703; color: #ffb703; animation-delay: 0.4s; }
+    .balloon:nth-child(3) { background: #06d6a0; color: #06d6a0; animation-delay: 0.8s; }
+    .balloon:nth-child(4) { background: #118ab2; color: #118ab2; animation-delay: 0.2s; }
+
+    @keyframes floatBalloon {
+      0% { transform: translateY(0px) rotate(-3deg); }
+      100% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    .revealed-message {
+      font-family: 'Caveat', cursive;
+      font-size: 30px;
+      color: var(--accent-pink);
+      min-height: 44px;
+      font-weight: 700;
+    }
+
+    /* Screen 4 */
+    .cake-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 15px 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .candle {
+      width: 10px;
+      height: 38px;
+      background: repeating-linear-gradient(45deg, #ff4d6d, #ff4d6d 5px, #fff 5px, #fff 10px);
+      border-radius: 4px;
+      position: absolute;
+      top: 15px;
+      z-index: 2;
+    }
+
+    .flame {
+      width: 14px;
+      height: 22px;
+      background: #ffb703;
+      border-radius: 50% 50% 20% 20%;
+      position: absolute;
+      top: -22px;
+      left: -2px;
+      box-shadow: 0 0 16px #fb8500, 0 0 28px #fb8500;
+      cursor: pointer;
+      animation: flicker 0.6s infinite alternate ease-in-out;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); }
+      100% { transform: scale(1.15) rotate(2deg); }
+    }
+
+    /* Screen 5 */
+    .bouquet-card {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .tag-note {
+      position: absolute;
+      background: #fff;
+      padding: 7px 13px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-pink);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      border: 1px solid rgba(255, 77, 109, 0.2);
+      transition: transform 0.2s;
+    }
+
+    .tag-note:active { transform: scale(1.15) !important; }
+    .tag-1 { top: 10%; left: 4%; transform: rotate(-8deg); }
+    .tag-2 { top: 10%; right: 4%; transform: rotate(8deg); }
+    .tag-3 { bottom: 12%; left: 4%; transform: rotate(6deg); }
+    .tag-4 { bottom: 12%; right: 4%; transform: rotate(-6deg); }
+
+    /* Screen 6 */
+    .envelope-box {
+      width: 100%;
+      max-width: 320px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+      border: 1px solid rgba(255, 182, 193, 0.4);
+    }
+
+    .letter-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      color: var(--accent-pink);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .letter-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-dark);
+      font-weight: 600;
+      white-space: pre-line;
+      min-height: 130px;
+    }
+
+    /* Screen 7 */
+    .gift-box {
+      width: 110px;
+      height: 110px;
+      cursor: pointer;
+      margin: 15px 0;
+      transition: transform 0.15s;
+    }
+
+    .gift-box.wobble {
+      animation: wobble 0.4s ease;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-8deg); }
+      75% { transform: scale(1.1) rotate(8deg); }
+    }
+
+    .polaroid-frame {
+      background: #fff;
+      padding: 8px 8px 18px 8px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+      transform: rotate(-3deg);
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .polaroid-img {
+      width: 130px;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-wrapper">
+    <div class="bg-particles" id="particle-layer"></div>
+
+    <!-- SCREEN 1 -->
+    <section class="screen active" id="screen-1">
+      <div class="cover-card">
+        <h1 class="script-title">Happy Birthday!</h1>
+        <p class="subtitle">A special surprise made just for you</p>
+        <div class="heart-portal" onclick="goToScreen(2)">💖</div>
+        <p style="font-size: 13px; font-weight: 700; color: var(--primary-pink);">Tap the heart to open ✨</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 2 -->
+    <section class="screen" id="screen-2">
+      <!-- Animated Cute Mascot GIF -->
+      <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpqMXlqZzN2bmpxcWp0Z2J1cnd1OHk4bzYzb3F6bmk0d3B6ZTRmYSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/MDJ9IbxxvDUQM/giphy.gif" 
+           alt="Cute Cat" style="width: 130px; height: 130px; object-fit: contain; margin-bottom: 10px;">
+      <h1 class="script-title">Hey Birthday Boy,</h1>
+      <p class="subtitle">Are you excited for what's next?</p>
+      <div class="evasion-container">
+        <button class="btn-action" style="z-index: 2;" onclick="goToScreen(3)">YES! 😍</button>
+        <button id="btn-no" onmouseover="dodgeButton()" onclick="dodgeButton()">No</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3 -->
+    <section class="screen" id="screen-3">
+      <h1 class="script-title">Pop All 4 Balloons</h1>
+      <p class="subtitle">To reveal the secret message</p>
+      
+      <div class="balloon-stage">
+        <div class="balloon" onclick="popBalloon(this, 'You')"></div>
+        <div class="balloon" onclick="popBalloon(this, 'are')"></div>
+        <div class="balloon" onclick="popBalloon(this, 'my')"></div>
+        <div class="balloon" onclick="popBalloon(this, 'favorite ✨')"></div>
+      </div>
+
+      <div class="revealed-message" id="balloon-text"></div>
+      
+      <button class="btn-action" id="btn-after-balloons" style="display:none; margin-top:18px;" onclick="goToScreen(4)">
+        Next Surprise ➔
+      </button>
+    </section>
+
+    <!-- SCREEN 4 -->
+    <section class="screen" id="screen-4">
+      <h1 class="script-title">Make a Wish!</h1>
+      <p class="subtitle">Tap the flame to blow the candle</p>
+
+      <div class="cake-wrapper">
+        <div class="candle">
+          <div class="flame" id="candle-flame" onclick="blowOutCandle()"></div>
+        </div>
+        <!-- Real Birthday Cake Illustration -->
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&auto=format&fit=crop&q=60" 
+             alt="Cake" style="width: 120px; height: 90px; object-fit: cover; border-radius: 18px; box-shadow: 0 8px 18px rgba(0,0,0,0.15);">
+      </div>
+
+      <p id="candle-status" style="font-size: 14px; font-weight: 700; color: var(--accent-pink); min-height: 22px;"></p>
+
+      <button class="btn-action" id="btn-after-candle" style="display:none; margin-top:12px;" onclick="goToScreen(5)">
+        Claim Your Bouquet ➔
+      </button>
+    </section>
+
+    <!-- SCREEN 5 -->
+    <section class="screen" id="screen-5">
+      <h1 class="script-title">Your Love Bouquet</h1>
+      <p class="subtitle">Tap each note on the flowers</p>
+
+      <div class="bouquet-card">
+        <div class="tag-note tag-1" onclick="revealToast('Forever yours 💕')">Forever yours 💖</div>
+        <div class="tag-note tag-2" onclick="revealToast('You make life so beautiful 🌸')">My Rock 🪨</div>
+        <!-- Real Roses Bouquet Image -->
+        <img src="https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?w=400&auto=format&fit=crop&q=60" 
+             alt="Bouquet" style="width: 150px; height: 150px; object-fit: cover; border-radius: 50%; box-shadow: 0 10px 25px rgba(255, 77, 109, 0.25);">
+        <div class="tag-note tag-3" onclick="revealToast('My favorite person in the whole world 🌎')">My Favorite 🌟</div>
+        <div class="tag-note tag-4" onclick="revealToast('Best Husband & Partner Ever! 🎉')">Best Smile 😊</div>
+      </div>
+
+      <button class="btn-action" onclick="goToScreen(6)">
+        Read My Letter ➔
+      </button>
+    </section>
+
+    <!-- SCREEN 6 -->
+    <section class="screen" id="screen-6">
+      <h1 class="script-title">A Heartfelt Note</h1>
+      <p class="subtitle">Written just for you</p>
+
+      <div class="envelope-box">
+        <div class="letter-title">
+          <span>My Dearest,</span>
+          <span>💌</span>
+        </div>
+        <div class="letter-body" id="typewriter-text"></div>
+      </div>
+
+      <button class="btn-action" style="margin-top: 20px;" onclick="goToScreen(7)">
+        One Last Surprise ➔
+      </button>
+    </section>
+
+    <!-- SCREEN 7 -->
+    <section class="screen" id="screen-7">
+      <div id="gift-interactive">
+        <h1 class="script-title">One Last Surprise!</h1>
+        <p class="subtitle">Tap the gift 3 times to unwrap</p>
+        <span style="display:inline-block; background:var(--primary-pink); color:#fff; font-weight:800; padding:4px 14px; border-radius:99px; font-size:12px; margin-bottom:12px;" id="tap-badge">3 Taps Left</span>
+        <br/>
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWc1bXFwZjVraG51ZDFzM2djaTNldnZqcm56MGoxczQ2Z2ptdXVwaSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/jTf36jJpY7f3I4uW90/giphy.gif" 
+             alt="Gift" class="gift-box" id="gift-box" onclick="tapGift()">
+      </div>
+
+      <div style="display:none;" id="finale-content">
+        <div class="polaroid-frame">
+          <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=400&auto=format&fit=crop&q=60" 
+               alt="Love" class="polaroid-img">
+        </div>
+        <h1 class="script-title">Happiest Birthday! 🎉</h1>
+        <p style="font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--text-dark); margin: 8px 0 18px;">
+          I hope your year ahead is as amazing, happy, and wonderful as you are!
+        </p>
+        <button class="btn-action" onclick="launchGrandConfetti()">Celebrate Again! 🎊</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function goToScreen(index) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const nextScreen = document.getElementById(`screen-${index}`);
+      if (nextScreen) nextScreen.classList.add('active');
+      if (index === 6) startTypewriter();
+    }
+
+    // Ambient floating hearts
+    const particleContainer = document.getElementById('particle-layer');
+    for (let i = 0; i < 14; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart-particle';
+      heart.innerHTML = '♥';
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.animationDelay = `${Math.random() * 8}s`;
+      heart.style.fontSize = `${12 + Math.random() * 14}px`;
+      particleContainer.appendChild(heart);
+    }
+
+    function dodgeButton() {
+      const btn = document.getElementById('btn-no');
+      const x = Math.max(10, Math.random() * (window.innerWidth > 410 ? 280 : window.innerWidth - 100));
+      const y = Math.max(10, Math.random() * 90);
+      btn.style.left = `${x}px`;
+      btn.style.top = `${y}px`;
+    }
+
+    let poppedCount = 0;
+    let combinedWords = [];
+
+    function popBalloon(element, word) {
+      playTone(550, 'triangle', 0.08);
+      element.style.transform = 'scale(1.4)';
+      element.style.opacity = '0';
+      element.style.pointerEvents = 'none';
+
+      confetti({
+        particleCount: 20,
+        spread: 45,
+        origin: { 
+          x: element.getBoundingClientRect().left / window.innerWidth,
+          y: element.getBoundingClientRect().top / window.innerHeight
+        }
+      });
+
+      combinedWords.push(word);
+      document.getElementById('balloon-text').innerText = combinedWords.join(' ');
+      poppedCount++;
+
+      if (poppedCount === 4) {
+        document.getElementById('btn-after-balloons').style.display = 'inline-block';
+        playTone(600, 'sine', 0.2);
+      }
+    }
+
+    let isCandleOut = false;
+    function blowOutCandle() {
+      if (isCandleOut) return;
+      isCandleOut = true;
+      document.getElementById('candle-flame').style.display = 'none';
+      document.getElementById('candle-status').innerText = '✨ Wish sent to the stars! ✨';
+      document.getElementById('btn-after-candle').style.display = 'inline-block';
+      confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+      playTone(659, 'sine', 0.25);
+    }
+
+    function revealToast(msg) {
+      playTone(700, 'sine', 0.1);
+      confetti({ particleCount: 15, spread: 50, origin: { y: 0.5 } });
+      alert(msg);
+    }
+
+    const letterContent = `Happy Birthday to the most special person in my life.\n\nThank you for always bringing so much joy, love, and laughter into my everyday world. I am so lucky to celebrate another wonderful year with you! ❤️`;
+    let typedIndex = 0;
+    let isTypingStarted = false;
+
+    function startTypewriter() {
+      if (isTypingStarted) return;
+      isTypingStarted = true;
+      const target = document.getElementById('typewriter-text');
+      
+      function typeChar() {
+        if (typedIndex < letterContent.length) {
+          target.innerHTML += letterContent.charAt(typedIndex);
+          typedIndex++;
+          setTimeout(typeChar, 30);
+        }
+      }
+      typeChar();
+    }
+
+    let giftTaps = 3;
+    function tapGift() {
+      const box = document.getElementById('gift-box');
+      box.classList.remove('wobble');
+      void box.offsetWidth;
+      box.classList.add('wobble');
+      
+      giftTaps--;
+      playTone(400 + (3 - giftTaps) * 140, 'triangle', 0.1);
+
+      if (giftTaps > 0) {
+        document.getElementById('tap-badge').innerText = `${giftTaps} Taps Left`;
+      } else {
+        document.getElementById('gift-interactive').style.display = 'none';
+        document.getElementById('finale-content').style.display = 'block';
+ 
